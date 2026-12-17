@@ -128,6 +128,14 @@
       const h = parseFloat(w.dataset.h);
       if (h) w.style.height = Math.round(h * z) + 'px';
     });
+    document.querySelectorAll('.pstate > div').forEach(w => {
+      const f = w.firstElementChild;
+      if (!f || w.classList.contains('dc-lb-shot')) return;
+      f.style.zoom = ''; f.style.width = ''; w.classList.add('dc-pan');
+      if (!phone.matches) return;
+      f.style.width = '640px';
+      f.style.zoom = Math.min(1, w.clientWidth / 640);
+    });
     document.querySelectorAll('.u-emb').forEach(w => {
       const f = w.querySelector(':scope > .frame');
       if (!f) return;
@@ -176,8 +184,9 @@
       const c = w.cloneNode(true);
       c.removeAttribute('style');
       if (c.classList.contains('u-emb')) c.classList.add('dc-lb-shot'); else c.className = 'dc-lb-shot';
-      const f = c.querySelector('.shotf, :scope > .frame');
+      const f = c.querySelector('.shotf') || c.querySelector(':scope > .frame') || c.firstElementChild;
       if (f.classList.contains('frame')) f.style.width = DESK + 'px';
+      if (f.classList.contains('kd')) f.style.width = '640px';
       sc.appendChild(c);
       requestAnimationFrame(() => {
         f.style.zoom = '';
@@ -242,11 +251,11 @@
   }, true);
   document.addEventListener('click', e => {
     if (!phone.matches || box) return;
-    const w = e.target.closest && e.target.closest('.shotw, .u-emb:not(.dc-live)');
+    const w = e.target.closest && e.target.closest('.shotw, .u-emb:not(.dc-live), .dc-pan');
     if (w) { e.preventDefault(); openBox(w); }
   });
   const st = document.createElement('style');
-  st.textContent = '@media (max-width:900px){.shotw,.u-emb:not(.dc-lb-shot){cursor:zoom-in;overflow:hidden!important}}'
+  st.textContent = '@media (max-width:900px){.shotw,.u-emb:not(.dc-lb-shot),.dc-pan:not(.dc-lb-shot){cursor:zoom-in;overflow:hidden!important}}'
     + '@keyframes dcRise{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}.dc-rl{display:block;animation:dcRise .9s both cubic-bezier(.16,.8,.24,1)}.dc-rise{animation:dcRise .9s both cubic-bezier(.16,.8,.24,1)}'
     + '.dc-lb{position:fixed;inset:0;z-index:9999;background:#0c0c10;display:flex;flex-direction:column}'
     + '.dc-lb-sc{flex:1;overflow:auto;display:flex;align-items:center;justify-content:flex-start;padding:64px 12px 12px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}'
