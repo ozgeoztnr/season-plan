@@ -87,6 +87,7 @@
       root.querySelectorAll('.u-hs,[data-keep-scroll]').forEach((e, i) => { if (keep[i]) e.scrollLeft = keep[i]; });
       fitShots();
       syncLive(root);
+      riseOnce(root);
     };
     c.__render();
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
@@ -94,6 +95,26 @@
   }
   /* Phones: product screens shrink to fit, tap opens them full screen. */
   const phone = window.matchMedia('(max-width: 900px)');
+  /* Case titles rise line by line, like the home headline, once per page load. */
+  let rose = false;
+  function riseOnce(root) {
+    if (rose) return;
+    rose = true;
+    const h = root.querySelector('h1[data-rise]');
+    if (!h || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const words = h.textContent.trim().split(/\s+/);
+    h.innerHTML = words.map(w => '<span class="dc-w">' + esc(w) + '</span>').join(' ');
+    const lines = [];
+    h.querySelectorAll('.dc-w').forEach(w => {
+      const t = w.offsetTop;
+      const last = lines[lines.length - 1];
+      if (last && Math.abs(last.t - t) < 4) last.w.push(w.textContent); else lines.push({ t, w: [w.textContent] });
+    });
+    h.innerHTML = lines.map((l, i) => '<span class="dc-rl" style="animation-delay:' + (0.2 + i * 0.4).toFixed(2) + 's">' + esc(l.w.join(' ')) + '</span>').join('');
+    const lede = h.nextElementSibling;
+    if (lede && lede.tagName === 'P') { lede.classList.add('dc-rise'); lede.style.animationDelay = (0.2 + lines.length * 0.4).toFixed(2) + 's'; }
+  }
   const DESK = 1152;
   function fitShots() {
     document.querySelectorAll('.shotw').forEach(w => {
@@ -226,6 +247,7 @@
   });
   const st = document.createElement('style');
   st.textContent = '@media (max-width:900px){.shotw,.u-emb:not(.dc-lb-shot){cursor:zoom-in;overflow:hidden!important}}'
+    + '@keyframes dcRise{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}.dc-rl{display:block;animation:dcRise 1.4s both cubic-bezier(.16,.8,.24,1)}.dc-rise{animation:dcRise 1.4s both cubic-bezier(.16,.8,.24,1)}'
     + '.dc-lb{position:fixed;inset:0;z-index:9999;background:#0c0c10;display:flex;flex-direction:column}'
     + '.dc-lb-sc{flex:1;overflow:auto;display:flex;align-items:center;justify-content:flex-start;padding:64px 12px 12px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}'
     + '.dc-lb-img{display:block;height:calc(100dvh - 140px);width:auto;max-width:none;margin:auto;border-radius:8px;flex:none}@media (orientation:landscape){.dc-lb-img{height:auto;width:100%;max-height:calc(100dvh - 120px);object-fit:contain}}'
