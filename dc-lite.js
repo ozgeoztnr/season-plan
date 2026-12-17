@@ -136,6 +136,19 @@
       f.style.width = '640px';
       f.style.zoom = Math.min(1, w.clientWidth / 640);
     });
+    /* Screens drawn at 1312px inside case frames: always shrink to the frame's width. */
+    if (!phone.matches) document.querySelectorAll('.shotf').forEach(f => {
+      if (f.closest('.dc-lb')) return;
+      const host = f.parentElement, w = f.closest('.shotw');
+      if (!host) return;
+      const nat = parseFloat(getComputedStyle(f).width) || 1312;
+      const was = parseFloat(getComputedStyle(f).zoom) || 1;
+      const z = Math.min(was, host.clientWidth / nat);
+      if (z >= was - 0.001) return;
+      f.style.zoom = z;
+      const h = w && parseFloat(w.dataset.h);
+      if (h) w.style.height = Math.round(h * z / was) + 'px';
+    });
     document.querySelectorAll('.u-emb').forEach(w => {
       const f = w.querySelector(':scope > .frame');
       if (!f) return;
