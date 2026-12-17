@@ -111,9 +111,9 @@
       const last = lines[lines.length - 1];
       if (last && Math.abs(last.t - t) < 4) last.w.push(w.textContent); else lines.push({ t, w: [w.textContent] });
     });
-    h.innerHTML = lines.map((l, i) => '<span class="dc-rl" style="animation-delay:' + (0.1 + i * 0.22).toFixed(2) + 's">' + esc(l.w.join(' ')) + '</span>').join('');
+    h.innerHTML = lines.map((l, i) => '<span class="dc-rl" style="animation-delay:' + (0.05 + i * 0.1).toFixed(2) + 's">' + esc(l.w.join(' ')) + '</span>').join('');
     const lede = h.nextElementSibling;
-    if (lede && lede.tagName === 'P') { lede.classList.add('dc-rise'); lede.style.animationDelay = (0.1 + lines.length * 0.22).toFixed(2) + 's'; }
+    if (lede && lede.tagName === 'P') { lede.classList.add('dc-rise'); lede.style.animationDelay = (0.05 + lines.length * 0.1).toFixed(2) + 's'; }
   }
   const DESK = 1152;
   function fitShots() {
@@ -256,7 +256,7 @@
   });
   const st = document.createElement('style');
   st.textContent = '@media (max-width:900px){.shotw,.u-emb:not(.dc-lb-shot),.dc-pan:not(.dc-lb-shot){cursor:zoom-in;overflow:hidden!important}}'
-    + '@keyframes dcRise{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}.dc-rl{display:block;animation:dcRise .9s both cubic-bezier(.16,.8,.24,1)}.dc-rise{animation:dcRise .9s both cubic-bezier(.16,.8,.24,1)}'
+    + '@keyframes dcRise{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}.dc-rl{display:block;animation:dcRise .55s both cubic-bezier(.16,.8,.24,1)}.dc-rise{animation:dcRise .55s both cubic-bezier(.16,.8,.24,1)}'
     + '.dc-lb{position:fixed;inset:0;z-index:9999;background:#0c0c10;display:flex;flex-direction:column}'
     + '.dc-lb-sc{flex:1;overflow:auto;display:flex;align-items:center;justify-content:flex-start;padding:64px 12px 12px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}'
     + '.dc-lb-img{display:block;height:calc(100dvh - 140px);width:auto;max-width:none;margin:auto;border-radius:8px;flex:none}@media (orientation:landscape){.dc-lb-img{height:auto;width:100%;max-height:calc(100dvh - 120px);object-fit:contain}}'
